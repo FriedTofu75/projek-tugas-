@@ -1,0 +1,946 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Portal Pengumpulan PR</title>
+<style>
+:root{
+  --primary:#1a1aff;--sec:#6f68cc;--acc:#7c42c6;
+  --dark:#0d0d2b;--darker:#07071a;--card:#13133a;
+  --text:#e8e8ff;--muted:#9090cc;
+  --success:#4caf8a;--warn:#f0a500;--danger:#e05555;
+  --border:rgba(111,104,204,0.3);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',sans-serif;background:var(--darker);color:var(--text);min-height:100vh;}
+
+/* ── LOGIN ── */
+#login-screen{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;
+  background:radial-gradient(ellipse at 30% 20%,rgba(26,26,255,.18) 0%,transparent 60%),
+             radial-gradient(ellipse at 70% 80%,rgba(124,66,198,.15) 0%,transparent 60%),
+             var(--darker);
+}
+.login-box{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:40px 36px;width:100%;max-width:420px;
+  box-shadow:0 20px 60px rgba(26,26,255,.25);
+}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo .icon{font-size:3rem;}
+.login-logo h1{
+  font-size:1.5rem;font-weight:800;margin-top:8px;
+  background:linear-gradient(90deg,#a0a0ff,#cc88ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.login-logo p{font-size:.82rem;color:var(--muted);margin-top:4px;}
+.role-tabs{display:flex;gap:8px;margin-bottom:24px;}
+.role-tab{
+  flex:1;padding:10px;border-radius:8px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;font-size:.88rem;
+  transition:all .2s;
+}
+.role-tab.active{
+  background:linear-gradient(135deg,var(--primary),var(--acc));
+  border-color:transparent;color:#fff;font-weight:600;
+}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+label{font-size:.8rem;color:var(--muted);}
+input,select{
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:10px 14px;color:var(--text);font-size:.9rem;
+  outline:none;transition:border-color .2s,box-shadow .2s;font-family:inherit;
+}
+input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,26,255,.15);}
+select option{background:var(--dark);}
+.btn-primary{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,var(--primary),var(--acc));
+  border:none;border-radius:10px;color:#fff;font-size:1rem;
+  font-weight:600;cursor:pointer;transition:opacity .2s,transform .2s;
+}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px);}
+.login-hint{font-size:.75rem;color:var(--muted);text-align:center;margin-top:14px;}
+
+/* ── APP ── */
+#app{display:none;}
+header{
+  background:linear-gradient(135deg,var(--dark),#1a1a6e);
+  border-bottom:1px solid var(--border);
+  padding:16px 32px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 20px rgba(26,26,255,.2);
+}
+.header-left{display:flex;align-items:center;gap:12px;}
+.logo-icon{
+  width:38px;height:38px;border-radius:9px;
+  background:linear-gradient(135deg,var(--primary),var(--acc));
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+header h1{
+  font-size:1.2rem;font-weight:700;
+  background:linear-gradient(90deg,#a0a0ff,#cc88ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.header-right{display:flex;align-items:center;gap:12px;}
+.user-badge{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(26,26,255,.15);border:1px solid var(--border);
+  border-radius:20px;padding:6px 14px;font-size:.82rem;
+}
+.user-avatar{
+  width:26px;height:26px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--acc));
+  display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;
+}
+.btn-logout{
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);padding:6px 12px;border-radius:8px;
+  font-size:.8rem;cursor:pointer;transition:all .2s;
+}
+.btn-logout:hover{border-color:var(--danger);color:var(--danger);}
+
+/* ── NAV TABS ── */
+.nav-tabs{
+  display:flex;gap:4px;padding:16px 32px 0;
+  border-bottom:1px solid var(--border);
+  background:var(--dark);
+}
+.nav-tab{
+  padding:10px 18px;border-radius:8px 8px 0 0;
+  border:1px solid transparent;border-bottom:none;
+  background:transparent;color:var(--muted);
+  cursor:pointer;font-size:.88rem;transition:all .2s;
+}
+.nav-tab.active{
+  background:var(--card);border-color:var(--border);
+  color:#a0a0ff;font-weight:600;
+}
+
+/* ── MAIN ── */
+main{max-width:1200px;margin:0 auto;padding:28px 20px;}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:28px;}
+.stat-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:18px;text-align:center;
+  transition:transform .2s,box-shadow .2s;
+}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(26,26,255,.25);}
+.stat-num{font-size:1.9rem;font-weight:800;}
+.stat-label{font-size:.75rem;color:var(--muted);margin-top:4px;}
+
+/* ── SECTION ── */
+.section-title{
+  font-size:1rem;font-weight:600;color:#a0a0ff;
+  margin-bottom:14px;display:flex;align-items:center;gap:8px;
+}
+.section-title::before{
+  content:'';display:inline-block;width:4px;height:16px;
+  background:linear-gradient(var(--primary),var(--acc));border-radius:4px;
+}
+
+/* ── FORM CARD ── */
+.form-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:24px;margin-bottom:28px;
+}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-group-inline{display:flex;flex-direction:column;gap:6px;}
+.form-group-inline.full{grid-column:1/-1;}
+textarea{
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:10px 14px;color:var(--text);font-size:.9rem;
+  outline:none;resize:vertical;min-height:70px;font-family:inherit;
+  transition:border-color .2s;
+}
+textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,26,255,.15);}
+.btn-submit{
+  margin-top:16px;width:100%;padding:12px;
+  background:linear-gradient(135deg,var(--primary),var(--acc));
+  border:none;border-radius:10px;color:#fff;font-size:.95rem;
+  font-weight:600;cursor:pointer;transition:opacity .2s,transform .2s;
+}
+.btn-submit:hover{opacity:.88;transform:translateY(-1px);}
+
+/* ── JADWAL BADGE ── */
+.jadwal-hari{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;
+}
+.hari-badge{
+  padding:6px 14px;border-radius:20px;font-size:.8rem;font-weight:600;
+  border:1px solid var(--border);color:var(--muted);background:transparent;
+  cursor:default;
+}
+.hari-badge.today{
+  background:linear-gradient(135deg,var(--primary),var(--acc));
+  border-color:transparent;color:#fff;
+}
+.mapel-chip{
+  display:inline-block;padding:3px 10px;border-radius:12px;font-size:.75rem;
+  background:rgba(26,26,255,.15);border:1px solid rgba(26,26,255,.3);color:#a0a0ff;
+  margin:2px;
+}
+
+/* ── TABLE ── */
+.table-wrapper{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;margin-bottom:28px;
+}
+.table-top{
+  padding:16px 20px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:1px solid var(--border);
+  flex-wrap:wrap;gap:10px;
+}
+.search-box{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:8px;padding:7px 12px;
+}
+.search-box input{border:none;background:transparent;padding:0;box-shadow:none;width:180px;font-size:.85rem;}
+.btn-export{
+  background:rgba(76,175,138,.15);border:1px solid rgba(76,175,138,.3);
+  color:var(--success);padding:7px 14px;border-radius:8px;
+  font-size:.8rem;cursor:pointer;transition:all .2s;
+}
+.btn-export:hover{background:rgba(76,175,138,.25);}
+table{width:100%;border-collapse:collapse;}
+thead th{
+  background:rgba(26,26,255,.1);padding:11px 14px;
+  text-align:left;font-size:.75rem;text-transform:uppercase;
+  letter-spacing:.7px;color:var(--muted);font-weight:600;
+}
+tbody tr{border-bottom:1px solid var(--border);transition:background .15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(26,26,255,.06);}
+tbody td{padding:12px 14px;font-size:.85rem;}
+.avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg,var(--primary),var(--acc));
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:.7rem;font-weight:700;margin-right:8px;vertical-align:middle;
+}
+.status{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:600;
+}
+.status.tepat{background:rgba(76,175,138,.15);color:var(--success);border:1px solid rgba(76,175,138,.3);}
+.status.terlambat{background:rgba(224,85,85,.15);color:var(--danger);border:1px solid rgba(224,85,85,.3);}
+.status.menunggu{background:rgba(240,165,0,.15);color:var(--warn);border:1px solid rgba(240,165,0,.3);}
+.status.revisi{background:rgba(111,104,204,.15);color:#a090ff;border:1px solid rgba(111,104,204,.3);}
+.btn-act{
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);padding:4px 9px;border-radius:6px;
+  font-size:.75rem;cursor:pointer;transition:all .2s;margin-right:3px;
+}
+.btn-act:hover{border-color:var(--primary);color:#a0a0ff;}
+.btn-del:hover{border-color:var(--danger);color:var(--danger);}
+
+/* ── SPREADSHEET ── */
+.sheet-wrapper{overflow-x:auto;border-radius:16px;border:1px solid var(--border);}
+.sheet-table{width:100%;border-collapse:collapse;font-size:.8rem;}
+.sheet-table th{
+  background:rgba(26,26,255,.15);padding:9px 12px;
+  border:1px solid var(--border);color:#a0a0ff;
+  font-weight:600;white-space:nowrap;position:sticky;top:0;
+}
+.sheet-table td{
+  padding:8px 12px;border:1px solid rgba(111,104,204,.15);
+  background:var(--card);transition:background .15s;white-space:nowrap;
+}
+.sheet-table tr:hover td{background:rgba(26,26,255,.07);}
+.sheet-table .row-header{
+  background:rgba(26,26,255,.1);color:#a0a0ff;
+  font-weight:600;position:sticky;left:0;z-index:1;
+}
+.cell-check{text-align:center;font-size:1rem;}
+.cell-empty{color:var(--muted);text-align:center;}
+
+/* ── SISWA LIST ── */
+.siswa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:28px;}
+.siswa-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;
+  transition:transform .2s,box-shadow .2s;
+}
+.siswa-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(26,26,255,.2);}
+.siswa-avatar{
+  width:40px;height:40px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;font-weight:700;
+}
+.siswa-avatar.laki{background:linear-gradient(135deg,#1a1aff,#4444ff);}
+.siswa-avatar.perempuan{background:linear-gradient(135deg,#7c42c6,#cc44aa);}
+.siswa-info .name{font-size:.88rem;font-weight:600;}
+.siswa-info .nim{font-size:.72rem;color:var(--muted);}
+.siswa-info .gender{font-size:.7rem;margin-top:2px;}
+.gender-l{color:#6688ff;}.gender-p{color:#cc88ff;}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:28px;right:28px;
+  background:linear-gradient(135deg,var(--primary),var(--acc));
+  color:#fff;padding:12px 20px;border-radius:10px;font-size:.88rem;font-weight:500;
+  box-shadow:0 8px 24px rgba(26,26,255,.4);
+  transform:translateY(80px);opacity:0;
+  transition:all .35s cubic-bezier(.4,0,.2,1);z-index:999;
+}
+#toast.show{transform:translateY(0);opacity:1;}
+
+/* ── TABS CONTENT ── */
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+@media(max-width:640px){
+  header{padding:12px 16px;}
+  .nav-tabs{padding:12px 16px 0;overflow-x:auto;}
+  .form-grid{grid-template-columns:1fr;}
+  .form-group-inline.full{grid-column:1;}
+  main{padding:20px 12px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LOGIN ══════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="icon">📋</div>
+      <h1>Portal Pengumpulan PR</h1>
+      <p>Semester Genap 2025/2026</p>
+    </div>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('guru')">👨‍🏫 Guru</button>
+      <button class="role-tab" onclick="setRole('siswa')">🎒 Siswa</button>
+    </div>
+    <div id="login-form-guru">
+      <div class="form-group">
+        <label>Username Guru</label>
+        <input type="text" id="guru-user" placeholder="guru" value="guru"/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="guru-pass" placeholder="••••••" value="1234"/>
+      </div>
+    </div>
+    <div id="login-form-siswa" style="display:none">
+      <div class="form-group">
+        <label>Pilih Nama Siswa</label>
+        <select id="siswa-select"></select>
+      </div>
+      <div class="form-group">
+        <label>Password (NIS)</label>
+        <input type="password" id="siswa-pass" placeholder="Masukkan NIS"/>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">🔐 Masuk</button>
+    <p class="login-hint" id="login-hint">Guru: user=<b>guru</b> pass=<b>1234</b></p>
+  </div>
+</div>
+
+<!-- ══════════════ APP ══════════════ -->
+<div id="app">
+  <header>
+    <div class="header-left">
+      <div class="logo-icon">📋</div>
+      <h1>Portal Pengumpulan PR</h1>
+    </div>
+    <div class="header-right">
+      <div class="user-badge">
+        <div class="user-avatar" id="hdr-avatar">G</div>
+        <span id="hdr-name">Guru</span>
+        <span id="hdr-role-badge" style="font-size:.7rem;color:var(--muted)"></span>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Keluar</button>
+    </div>
+  </header>
+
+  <div class="nav-tabs" id="nav-tabs">
+    <!-- tabs injected by JS -->
+  </div>
+
+  <main>
+    <!-- ── DASHBOARD ── -->
+    <div class="tab-content active" id="tab-dashboard">
+      <div class="stats" id="stats-grid"></div>
+      <div class="section-title">Jadwal Pelajaran Minggu Ini</div>
+      <div class="form-card" style="margin-bottom:28px">
+        <div class="jadwal-hari" id="jadwal-display"></div>
+      </div>
+      <div class="section-title">Pengumpulan Terbaru</div>
+      <div class="table-wrapper">
+        <div class="table-top">
+          <span style="font-size:.85rem;color:var(--muted)">5 data terbaru</span>
+        </div>
+        <table><thead><tr>
+          <th>Nama</th><th>PR</th><th>Mapel</th><th>Tanggal</th><th>Status</th>
+        </tr></thead>
+        <tbody id="recent-table"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── KUMPUL PR (SISWA) ── -->
+    <div class="tab-content" id="tab-kumpul">
+      <div class="section-title">Kumpulkan PR Hari Ini</div>
+      <div class="form-card">
+        <div class="form-grid">
+          <div class="form-group-inline">
+            <label>Nama Siswa</label>
+            <input type="text" id="f-nama" readonly style="opacity:.7"/>
+          </div>
+          <div class="form-group-inline">
+            <label>NIS</label>
+            <input type="text" id="f-nim" readonly style="opacity:.7"/>
+          </div>
+          <div class="form-group-inline">
+            <label>Mata Pelajaran</label>
+            <select id="f-mapel"></select>
+          </div>
+          <div class="form-group-inline">
+            <label>Nomor PR</label>
+            <input type="text" id="f-nopr" placeholder="Contoh: PR-05"/>
+          </div>
+          <div class="form-group-inline">
+            <label>Tanggal Pengumpulan</label>
+            <input type="date" id="f-tanggal"/>
+          </div>
+          <div class="form-group-inline">
+            <label>Status</label>
+            <select id="f-status">
+              <option value="menunggu">⏳ Menunggu Review</option>
+              <option value="tepat">✅ Tepat Waktu</option>
+              <option value="terlambat">❌ Terlambat</option>
+            </select>
+          </div>
+          <div class="form-group-inline full">
+            <label>Catatan</label>
+            <textarea id="f-catatan" placeholder="Tambahkan catatan jika ada..."></textarea>
+          </div>
+        </div>
+        <button class="btn-submit" onclick="submitPR()">🚀 Kumpulkan PR</button>
+      </div>
+    </div>
+
+    <!-- ── DAFTAR PR (GURU) ── -->
+    <div class="tab-content" id="tab-daftar">
+      <div class="table-wrapper">
+        <div class="table-top">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Cari nama / PR / mapel..." oninput="filterTable(this.value)"/>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="filter-mapel" onchange="filterTable(document.querySelector('.search-box input').value)"
+              style="font-size:.8rem;padding:7px 10px;border-radius:8px;">
+              <option value="">Semua Mapel</option>
+            </select>
+            <button class="btn-export" onclick="exportCSV()">📥 Export CSV</button>
+          </div>
+        </div>
+        <table><thead><tr>
+          <th>#</th><th>Nama</th><th>NIS</th><th>PR</th><th>Mapel</th><th>Tanggal</th><th>Status</th><th>Catatan</th><th>Aksi</th>
+        </tr></thead>
+        <tbody id="pr-table-body"></tbody></table>
+      </div>
+    </div>
+
+    <!-- ── SPREADSHEET ── -->
+    <div class="tab-content" id="tab-sheet">
+      <div class="section-title">Rekap Pengumpulan PR — Semua Siswa</div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;">
+        <select id="sheet-mapel" onchange="renderSheet()"
+          style="font-size:.85rem;padding:8px 12px;border-radius:8px;">
+        </select>
+        <button class="btn-export" onclick="exportSheetCSV()">📥 Export Spreadsheet CSV</button>
+      </div>
+      <div class="sheet-wrapper">
+        <table class="sheet-table" id="sheet-table"></table>
+      </div>
+    </div>
+
+    <!-- ── DATA SISWA ── -->
+    <div class="tab-content" id="tab-siswa">
+      <div class="section-title">Daftar Siswa — 14 Siswa · 11 Siswi</div>
+      <div class="siswa-grid" id="siswa-grid"></div>
+    </div>
+
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════
+const JADWAL = {
+  1: { label:'Senin',    mapel:['Bahasa Indonesia','IPA'] },
+  2: { label:'Selasa',   mapel:['Bahasa Inggris','PKN','IPS'] },
+  3: { label:'Rabu',     mapel:['RPL','Informatika'] },
+  4: { label:'Kamis',    mapel:['Seni Budaya','Sejarah'] },
+  5: { label:'Jumat',    mapel:['Matematika','KKA'] },
+};
+
+const ALL_MAPEL = [
+  'Bahasa Indonesia','IPA','Bahasa Inggris','PKN','IPS',
+  'RPL','Informatika','Seni Budaya','Sejarah','Matematika','KKA'
+];
+
+// 14 siswa (L) + 11 siswi (P) = 25
+const SISWA_DATA = [
+  {nis:'2024001',nama:'Adi Pratama',gender:'L'},
+  {nis:'2024002',nama:'Bagas Saputra',gender:'L'},
+  {nis:'2024003',nama:'Cahyo Nugroho',gender:'L'},
+  {nis:'2024004',nama:'Dani Firmansyah',gender:'L'},
+  {nis:'2024005',nama:'Eko Setiawan',gender:'L'},
+  {nis:'2024006',nama:'Fajar Ramadhan',gender:'L'},
+  {nis:'2024007',nama:'Gilang Prayoga',gender:'L'},
+  {nis:'2024008',nama:'Hendra Kusuma',gender:'L'},
+  {nis:'2024009',nama:'Ilham Maulana',gender:'L'},
+  {nis:'2024010',nama:'Joko Widodo',gender:'L'},
+  {nis:'2024011',nama:'Kevin Ardiansyah',gender:'L'},
+  {nis:'2024012',nama:'Lutfi Hakim',gender:'L'},
+  {nis:'2024013',nama:'Muhammad Rizki',gender:'L'},
+  {nis:'2024014',nama:'Nanda Putra',gender:'L'},
+  {nis:'2024015',nama:'Anisa Rahayu',gender:'P'},
+  {nis:'2024016',nama:'Bella Safitri',gender:'P'},
+  {nis:'2024017',nama:'Citra Dewi',gender:'P'},
+  {nis:'2024018',nama:'Dinda Permata',gender:'P'},
+  {nis:'2024019',nama:'Eka Putri',gender:'P'},
+  {nis:'2024020',nama:'Fitri Handayani',gender:'P'},
+  {nis:'2024021',nama:'Gita Nuraini',gender:'P'},
+  {nis:'2024022',nama:'Hana Maharani',gender:'P'},
+  {nis:'2024023',nama:'Indah Lestari',gender:'P'},
+  {nis:'2024024',nama:'Julia Anggraini',gender:'P'},
+  {nis:'2024025',nama:'Kirana Sari',gender:'P'},
+];
+
+const GURU = { username:'guru', password:'1234', nama:'Bapak/Ibu Guru' };
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let currentRole = 'guru';
+let currentUser = null;
+let prList = JSON.parse(localStorage.getItem('prList')||'[]');
+
+// ══════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════
+function setRole(role){
+  currentRole = role;
+  document.querySelectorAll('.role-tab').forEach((t,i)=>{
+    t.classList.toggle('active', (i===0&&role==='guru')||(i===1&&role==='siswa'));
+  });
+  document.getElementById('login-form-guru').style.display = role==='guru'?'block':'none';
+  document.getElementById('login-form-siswa').style.display = role==='siswa'?'block':'none';
+  document.getElementById('login-hint').innerHTML =
+    role==='guru'
+      ? 'Guru: user=<b>guru</b> pass=<b>1234</b>'
+      : 'Password = NIS kamu (contoh: <b>2024001</b>)';
+}
+
+function populateSiswaSelect(){
+  const sel = document.getElementById('siswa-select');
+  sel.innerHTML = SISWA_DATA.map(s=>
+    `<option value="${s.nis}">${s.nama} (${s.nis})</option>`
+  ).join('');
+}
+
+function doLogin(){
+  if(currentRole==='guru'){
+    const u = document.getElementById('guru-user').value.trim();
+    const p = document.getElementById('guru-pass').value.trim();
+    if(u===GURU.username && p===GURU.password){
+      currentUser = {role:'guru', nama:GURU.nama, id:'guru'};
+      startApp();
+    } else { showToast('❌ Username atau password salah!'); }
+  } else {
+    const nis = document.getElementById('siswa-select').value;
+    const pass = document.getElementById('siswa-pass').value.trim();
+    const siswa = SISWA_DATA.find(s=>s.nis===nis);
+    if(siswa && pass===nis){
+      currentUser = {role:'siswa', nama:siswa.nama, id:nis, nis:nis, gender:siswa.gender};
+      startApp();
+    } else { showToast('❌ NIS / password salah!'); }
+  }
+}
+
+function doLogout(){
+  currentUser = null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+
+// ══════════════════════════════════════
+//  APP START
+// ══════════════════════════════════════
+function startApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+
+  // header
+  const ini = currentUser.nama.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+  document.getElementById('hdr-avatar').textContent = ini;
+  document.getElementById('hdr-name').textContent = currentUser.nama;
+  document.getElementById('hdr-role-badge').textContent =
+    currentUser.role==='guru' ? ' · Guru' : ' · Siswa';
+
+  buildNav();
+  buildJadwal();
+  buildSiswaGrid();
+  populateMapelSelects();
+  updateStats();
+  renderRecent();
+  renderTable(prList);
+  renderSheet();
+
+  if(currentUser.role==='siswa'){
+    document.getElementById('f-nama').value = currentUser.nama;
+    document.getElementById('f-nim').value  = currentUser.nis;
+    document.getElementById('f-tanggal').valueAsDate = new Date();
+    setMapelByToday();
+  }
+
+  showTab('dashboard');
+}
+
+// ══════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════
+function buildNav(){
+  const isGuru = currentUser.role==='guru';
+  const tabs = isGuru
+    ? [{id:'dashboard',label:'📊 Dashboard'},{id:'daftar',label:'📋 Daftar PR'},
+       {id:'sheet',label:'📊 Spreadsheet'},{id:'siswa',label:'👥 Data Siswa'}]
+    : [{id:'dashboard',label:'📊 Dashboard'},{id:'kumpul',label:'📤 Kumpul PR'}];
+
+  document.getElementById('nav-tabs').innerHTML = tabs.map(t=>
+    `<button class="nav-tab" id="navbtn-${t.id}" onclick="showTab('${t.id}')">${t.label}</button>`
+  ).join('');
+}
+
+function showTab(id){
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  const tc = document.getElementById('tab-'+id);
+  const nb = document.getElementById('navbtn-'+id);
+  if(tc) tc.classList.add('active');
+  if(nb) nb.classList.add('active');
+}
+
+// ══════════════════════════════════════
+//  JADWAL
+// ══════════════════════════════════════
+function getTodayDay(){ // 1=Sen..5=Jum, 0/6=weekend
+  const d = new Date().getDay(); // 0=Sun
+  return d; // 1-5 = Mon-Fri
+}
+
+function buildJadwal(){
+  const today = getTodayDay();
+  const container = document.getElementById('jadwal-display');
+  let html = '';
+  for(let d=1;d<=5;d++){
+    const j = JADWAL[d];
+    const isToday = d===today;
+    html += `<div style="margin-bottom:10px;width:100%">
+      <span class="hari-badge ${isToday?'today':''}">${j.label}${isToday?' (Hari Ini)':''}</span>
+      ${j.mapel.map(m=>`<span class="mapel-chip">${m}</span>`).join('')}
+    </div>`;
+  }
+  container.innerHTML = html;
+}
+
+function setMapelByToday(){
+  const today = getTodayDay();
+  const sel = document.getElementById('f-mapel');
+  if(JADWAL[today]){
+    sel.value = JADWAL[today].mapel[0];
+  }
+}
+
+// ══════════════════════════════════════
+//  POPULATE SELECTS
+// ══════════════════════════════════════
+function populateMapelSelects(){
+  const opts = ALL_MAPEL.map(m=>`<option value="${m}">${m}</option>`).join('');
+  const allOpt = `<option value="">Semua Mapel</option>` + opts;
+
+  const fMapel = document.getElementById('f-mapel');
+  if(fMapel) fMapel.innerHTML = opts;
+
+  const filterMapel = document.getElementById('filter-mapel');
+  if(filterMapel) filterMapel.innerHTML = allOpt;
+
+  const sheetMapel = document.getElementById('sheet-mapel');
+  if(sheetMapel) sheetMapel.innerHTML = opts;
+}
+
+// ══════════════════════════════════════
+//  SUBMIT PR
+// ══════════════════════════════════════
+function submitPR(){
+  const nama    = document.getElementById('f-nama').value.trim();
+  const nim     = document.getElementById('f-nim').value.trim();
+  const mapel   = document.getElementById('f-mapel').value;
+  const nopr    = document.getElementById('f-nopr').value.trim();
+  const tanggal = document.getElementById('f-tanggal').value;
+  const status  = document.getElementById('f-status').value;
+  const catatan = document.getElementById('f-catatan').value.trim();
+
+  if(!nopr||!tanggal||!mapel){
+    showToast('⚠️ Nomor PR, mapel, dan tanggal wajib diisi!'); return;
+  }
+
+  const entry = {id:Date.now(),nama,nim,mapel,nopr,tanggal,status,catatan};
+  prList.unshift(entry);
+  save();
+  renderTable(prList);
+  renderRecent();
+  renderSheet();
+  updateStats();
+  document.getElementById('f-nopr').value='';
+  document.getElementById('f-catatan').value='';
+  showToast('✅ PR berhasil dikumpulkan!');
+}
+
+// ══════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════
+function updateStats(){
+  const isGuru = currentUser?.role==='guru';
+  const data = isGuru ? prList : prList.filter(d=>d.nim===currentUser?.nis);
+  const tepat = data.filter(d=>d.status==='tepat').length;
+  const terlambat = data.filter(d=>d.status==='terlambat').length;
+  const menunggu = data.filter(d=>d.status==='menunggu').length;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card">
+      <div class="stat-num" style="background:linear-gradient(135deg,var(--primary),var(--acc));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${data.length}</div>
+      <div class="stat-label">Total Pengumpulan</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="background:linear-gradient(135deg,#4caf8a,#2e7d5e);-webkit-background-clip:text;-webkit-text-fill-color:transparent">${tepat}</div>
+      <div class="stat-label">Tepat Waktu</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="background:linear-gradient(135deg,#e05555,#a03030);-webkit-background-clip:text;-webkit-text-fill-color:transparent">${terlambat}</div>
+      <div class="stat-label">Terlambat</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" style="background:linear-gradient(135deg,#f0a500,#b07800);-webkit-background-clip:text;-webkit-text-fill-color:transparent">${menunggu}</div>
+      <div class="stat-label">Menunggu Review</div>
+    </div>
+    ${isGuru?`<div class="stat-card">
+      <div class="stat-num" style="background:linear-gradient(135deg,#6f68cc,#4444aa);-webkit-background-clip:text;-webkit-text-fill-color:transparent">25</div>
+      <div class="stat-label">Total Siswa</div>
+    </div>`:''}
+  `;
+}
+
+// ══════════════════════════════════════
+//  RECENT TABLE
+// ══════════════════════════════════════
+function renderRecent(){
+  const isGuru = currentUser?.role==='guru';
+  const data = (isGuru ? prList : prList.filter(d=>d.nim===currentUser?.nis)).slice(0,5);
+  const tbody = document.getElementById('recent-table');
+  if(!tbody) return;
+  tbody.innerHTML = data.length===0
+    ? `<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--muted)">Belum ada data</td></tr>`
+    : data.map(d=>`<tr>
+        <td><span class="avatar">${initials(d.nama)}</span>${d.nama}</td>
+        <td style="color:#a0a0ff;font-weight:600">${d.nopr}</td>
+        <td>${d.mapel}</td>
+        <td>${formatDate(d.tanggal)}</td>
+        <td><span class="status ${d.status}">${statusLabel(d.status)}</span></td>
+      </tr>`).join('');
+}
+
+// ══════════════════════════════════════
+//  MAIN TABLE
+// ══════════════════════════════════════
+function renderTable(data){
+  const tbody = document.getElementById('pr-table-body');
+  if(!tbody) return;
+  tbody.innerHTML = data.length===0
+    ? `<tr><td colspan="9" style="text-align:center;padding:28px;color:var(--muted)">Belum ada data pengumpulan</td></tr>`
+    : data.map((d,i)=>`<tr>
+        <td style="color:var(--muted)">${i+1}</td>
+        <td><span class="avatar">${initials(d.nama)}</span>${d.nama}</td>
+        <td style="color:var(--muted);font-size:.78rem">${d.nim}</td>
+        <td style="color:#a0a0ff;font-weight:600">${d.nopr}</td>
+        <td>${d.mapel}</td>
+        <td>${formatDate(d.tanggal)}</td>
+        <td><span class="status ${d.status}">${statusLabel(d.status)}</span></td>
+        <td style="color:var(--muted);font-size:.78rem;max-width:120px;overflow:hidden;text-overflow:ellipsis">${d.catatan||'-'}</td>
+        <td>
+          <button class="btn-act" onclick="changeStatus(${d.id})">✏️</button>
+          <button class="btn-act btn-del" onclick="deleteEntry(${d.id})">🗑️</button>
+        </td>
+      </tr>`).join('');
+}
+
+function filterTable(q){
+  const mapelF = document.getElementById('filter-mapel')?.value||'';
+  const filtered = prList.filter(d=>{
+    const matchQ = !q || d.nama.toLowerCase().includes(q.toLowerCase())
+      || d.nopr.toLowerCase().includes(q.toLowerCase())
+      || d.mapel.toLowerCase().includes(q.toLowerCase())
+      || d.nim.includes(q);
+    const matchM = !mapelF || d.mapel===mapelF;
+    return matchQ && matchM;
+  });
+  renderTable(filtered);
+}
+
+function changeStatus(id){
+  const order=['menunggu','tepat','terlambat','revisi'];
+  const e = prList.find(d=>d.id===id); if(!e) return;
+  e.status = order[(order.indexOf(e.status)+1)%order.length];
+  save(); renderTable(prList); renderRecent(); updateStats(); renderSheet();
+  showToast('🔄 Status: '+statusLabel(e.status));
+}
+
+function deleteEntry(id){
+  prList = prList.filter(d=>d.id!==id);
+  save(); renderTable(prList); renderRecent(); updateStats(); renderSheet();
+  showToast('🗑️ Data dihapus');
+}
+
+// ══════════════════════════════════════
+//  SPREADSHEET
+// ══════════════════════════════════════
+function renderSheet(){
+  const mapel = document.getElementById('sheet-mapel')?.value || ALL_MAPEL[0];
+  const table = document.getElementById('sheet-table');
+  if(!table) return;
+
+  // Kumpulkan semua nomor PR untuk mapel ini
+  const prNums = [...new Set(
+    prList.filter(d=>d.mapel===mapel).map(d=>d.nopr)
+  )].sort();
+
+  if(prNums.length===0){
+    table.innerHTML=`<tr><td style="padding:24px;color:var(--muted);text-align:center">Belum ada data untuk ${mapel}</td></tr>`;
+    return;
+  }
+
+  let html = `<thead><tr>
+    <th class="row-header">Nama Siswa</th>
+    <th>NIS</th>
+    ${prNums.map(p=>`<th>${p}</th>`).join('')}
+    <th>Total</th>
+    <th>Tepat</th>
+    <th>Terlambat</th>
+  </tr></thead><tbody>`;
+
+  SISWA_DATA.forEach(s=>{
+    const myPR = prList.filter(d=>d.nim===s.nis && d.mapel===mapel);
+    const total = myPR.length;
+    const tepat = myPR.filter(d=>d.status==='tepat').length;
+    const terlambat = myPR.filter(d=>d.status==='terlambat').length;
+
+    html += `<tr>
+      <td class="row-header">${s.nama}</td>
+      <td style="color:var(--muted);font-size:.75rem">${s.nis}</td>
+      ${prNums.map(p=>{
+        const entry = myPR.find(d=>d.nopr===p);
+        if(!entry) return `<td class="cell-empty">—</td>`;
+        const icon = {tepat:'✅',terlambat:'❌',menunggu:'⏳',revisi:'🔄'}[entry.status]||'?';
+        return `<td class="cell-check" title="${entry.status}">${icon}</td>`;
+      }).join('')}
+      <td style="font-weight:700;color:#a0a0ff">${total}</td>
+      <td style="color:var(--success)">${tepat}</td>
+      <td style="color:var(--danger)">${terlambat}</td>
+    </tr>`;
+  });
+
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+// ══════════════════════════════════════
+//  SISWA GRID
+// ══════════════════════════════════════
+function buildSiswaGrid(){
+  const grid = document.getElementById('siswa-grid');
+  if(!grid) return;
+  grid.innerHTML = SISWA_DATA.map(s=>`
+    <div class="siswa-card">
+      <div class="siswa-avatar ${s.gender==='L'?'laki':'perempuan'}">${initials(s.nama)}</div>
+      <div class="siswa-info">
+        <div class="name">${s.nama}</div>
+        <div class="nim">${s.nis}</div>
+        <div class="gender ${s.gender==='L'?'gender-l':'gender-p'}">${s.gender==='L'?'♂ Siswa':'♀ Siswi'}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════
+//  EXPORT CSV
+// ══════════════════════════════════════
+function exportCSV(){
+  const rows = [['No','Nama','NIS','Nomor PR','Mapel','Tanggal','Status','Catatan']];
+  prList.forEach((d,i)=>rows.push([i+1,d.nama,d.nim,d.nopr,d.mapel,d.tanggal,d.status,d.catatan||'']));
+  downloadCSV(rows,'pengumpulan_pr.csv');
+}
+
+function exportSheetCSV(){
+  const mapel = document.getElementById('sheet-mapel')?.value || ALL_MAPEL[0];
+  const prNums = [...new Set(prList.filter(d=>d.mapel===mapel).map(d=>d.nopr))].sort();
+  const rows = [['Nama','NIS',...prNums,'Total','Tepat','Terlambat']];
+  SISWA_DATA.forEach(s=>{
+    const myPR = prList.filter(d=>d.nim===s.nis&&d.mapel===mapel);
+    rows.push([
+      s.nama, s.nis,
+      ...prNums.map(p=>{ const e=myPR.find(d=>d.nopr===p); return e?e.status:'-'; }),
+      myPR.length,
+      myPR.filter(d=>d.status==='tepat').length,
+      myPR.filter(d=>d.status==='terlambat').length,
+    ]);
+  });
+  downloadCSV(rows,`spreadsheet_${mapel.replace(/\s/g,'_')}.csv`);
+}
+
+function downloadCSV(rows, filename){
+  const csv = rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+// ══════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════
+function save(){ localStorage.setItem('prList',JSON.stringify(prList)); }
+function initials(n){ return n.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase(); }
+function formatDate(d){
+  if(!d) return '-';
+  const [y,m,day]=d.split('-');
+  return `${day} ${['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][+m-1]} ${y}`;
+}
+function statusLabel(s){
+  return {tepat:'✅ Tepat',terlambat:'❌ Terlambat',menunggu:'⏳ Menunggu',revisi:'🔄 Revisi'}[s]||s;
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+populateSiswaSelect();
+</script>
+</body>
+</html>
